@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Week Ahead">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FAFAFA">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgcng9IjQwIiBmaWxsPSIjMUQxRDFGIi8+PHRleHQgeD0iOTAiIHk9IjExNSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSIgZm9udC1zaXplPSI4MCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+V0E8L3RleHQ+PC9zdmc+">
+<title>Week Ahead</title>
+
+<!-- PWA Manifest (inline via data URI for single-file deployment) -->
+
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiV2VlayBBaGVhZCIsInNob3J0X25hbWUiOiJXZWVrIEFoZWFkIiwic3RhcnRfdXJsIjoiLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiNGQUZBRkEiLCJ0aGVtZV9jb2xvciI6IiNGQUZBRkEiLCJpY29ucyI6W119">
+
+<link rel="preconnect" href="https://urldefense.com/v3/__https://fonts.googleapis.com__;!!K_TC0FI_KA!pTdxCjpU0NLUHAGPmY4VrD-almaqd1Nqc2qozlBPvNqj5yG_l789WCWxgnnC0BMqSH7PId8elK7m33S8s-tPRO1v041a9fg$ ">
+<link href="https://urldefense.com/v3/__https://fonts.googleapis.com/css2?family=DM*Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap__;Kw!!K_TC0FI_KA!pTdxCjpU0NLUHAGPmY4VrD-almaqd1Nqc2qozlBPvNqj5yG_l789WCWxgnnC0BMqSH7PId8elK7m33S8s-tPRO1vqtw_AYY$ " rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #FAFAFA;
+    --card: #FFFFFF;
+    --text: #1D1D1F;
+    --text-secondary: #86868B;
+    --text-tertiary: #C7C7CC;
+    --border: rgba(0,0,0,0.04);
+    --border-strong: rgba(0,0,0,0.06);
+    --shadow: 0 1px 3px rgba(0,0,0,0.02);
+    --blue: #007AFF;
+    --green: #34C759;
+    --orange: #FF9500;
+    --purple: #AF52DE;
+    --red: #FF453A;
+    --teal: #5AC8AA;
+    --grey: #8E8E93;
+    --fitness-bg: rgba(52, 199, 89, 0.08);
+    --fitness-border: rgba(52, 199, 89, 0.15);
+    --work-bg: rgba(0, 122, 255, 0.08);
+    --work-border: rgba(0, 122, 255, 0.15);
+    --recovery-bg: rgba(175, 82, 222, 0.08);
+    --recovery-border: rgba(175, 82, 222, 0.15);
+    --family-bg: rgba(255, 149, 0, 0.08);
+    --family-border: rgba(255, 149, 0, 0.15);
+    --health-bg: rgba(90, 200, 170, 0.08);
+    --health-border: rgba(90, 200, 170, 0.15);
+    --business-bg: rgba(255, 69, 58, 0.08);
+    --business-border: rgba(255, 69, 58, 0.15);
+    --personal-bg: rgba(142, 142, 147, 0.08);
+    --personal-border: rgba(142, 142, 147, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    /* Safe area padding for notch/dynamic island */
+    padding-top: env(safe-area-inset-top, 0);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  body.loaded { opacity: 1; }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── Header ── */
+  .header { padding: 56px 24px 0; position: relative; }
+  .header-row { display: flex; align-items: flex-start; justify-content: space-between; }
+  .header-label {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px;
+  }
+  .header-title {
+    font-size: 32px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1;
+  }
+  .header-sub {
+    font-size: 14px; color: var(--text-secondary); margin-top: 6px;
+    font-weight: 400; animation: fadeUp 0.5s ease 0.2s both;
+  }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 8px; margin-top: 4px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-pill.live { background: rgba(52,199,89,0.08); border: 1px solid rgba(52,199,89,0.15); color: var(--green); }
+  .status-pill.live .status-dot { background: var(--green); }
+  .status-pill.cached { background: rgba(255,149,0,0.08); border: 1px solid rgba(255,149,0,0.15); color: var(--orange); }
+  .status-pill.cached .status-dot { background: var(--orange); }
+  .status-pill.syncing { background: rgba(142,142,147,0.08); border: 1px solid rgba(142,142,147,0.15); color: var(--grey); }
+  .status-pill.syncing .status-dot { background: var(--grey); animation: pulse 1.2s ease infinite; }
+
+  /* ── Day selector ── */
+  .day-selector {
+    display: flex; gap: 2px; padding: 28px 24px 0; justify-content: space-between;
+  }
+  .day-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 10px 0; width: 48px; border: none; border-radius: 16px;
+    cursor: pointer; transition: all 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+    background: transparent; font-family: inherit;
+  }
+  .day-btn.selected { background: var(--text); }
+  .day-btn .day-name {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.02em;
+    color: var(--text-secondary); transition: color 0.3s ease;
+  }
+  .day-btn.selected .day-name { color: rgba(255,255,255,0.55); }
+  .day-btn .day-num {
+    font-size: 17px; font-weight: 400; color: var(--text);
+    transition: all 0.3s ease; font-variant-numeric: tabular-nums;
+  }
+  .day-btn.selected .day-num { color: #fff; font-weight: 600; }
+  .day-btn.today .day-num { color: var(--blue); }
+  .day-dot { width: 4px; height: 4px; border-radius: 2px; background: var(--text-tertiary); }
+  .day-btn.today .day-dot { background: var(--blue); }
+  .day-btn.selected .day-dot { background: rgba(255,255,255,0.35); }
+
+  /* ── Section header ── */
+  .section-header { padding: 28px 24px 0; }
+  .section-header h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .section-header p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; font-weight: 400; }
+
+  /* ── Event cards ── */
+  .events-list { padding: 16px 24px; display: flex; flex-direction: column; gap: 8px; }
+  .event-card {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 16px; border-radius: 16px;
+    background: var(--card); border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .event-card.animated { animation: fadeUp 0.35s ease both; }
+  .event-time { min-width: 52px; padding-top: 1px; }
+  .event-time .start { font-size: 13px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+  .event-time .end { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .event-bar { width: 3px; min-height: 36px; border-radius: 2px; opacity: 0.5; flex-shrink: 0; margin-top: 2px; }
+  .event-content { flex: 1; min-width: 0; }
+  .event-content .title { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+  .event-content .location { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+  .event-badge {
+    padding: 3px 8px; border-radius: 6px; flex-shrink: 0; align-self: center;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+
+  /* ── Empty state ── */
+  .empty-state { padding: 48px 0; text-align: center; }
+  .empty-state .icon { font-size: 32px; margin-bottom: 8px; }
+  .empty-state p { font-size: 15px; color: var(--text-secondary); }
+
+  /* ── Driver section ── */
+  .driver-section { padding: 8px 24px 16px; }
+  .driver-toggle {
+    width: 100%; padding: 16px 20px; border-radius: 16px;
+    border: 1px solid var(--border-strong);
+    background: var(--card); cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+    box-shadow: var(--shadow); font-family: inherit;
+  }
+  .driver-toggle.open { background: var(--text); }
+  .driver-toggle .icon { font-size: 20px; }
+  .driver-toggle .label { text-align: left; margin-left: 12px; }
+  .driver-toggle .label .name { font-size: 15px; font-weight: 500; color: var(--text); transition: color 0.4s ease; }
+  .driver-toggle.open .label .name { color: #fff; }
+  .driver-toggle .label .sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; transition: color 0.4s ease; }
+  .driver-toggle.open .label .sub { color: rgba(255,255,255,0.45); }
+  .driver-toggle .chevron {
+    font-size: 18px; color: var(--text-tertiary);
+    transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1); display: inline-block;
+  }
+  .driver-toggle.open .chevron { color: rgba(255,255,255,0.35); transform: rotate(180deg); }
+
+  .driver-detail {
+    margin: 0 24px 24px; background: var(--card); border-radius: 16px;
+    border: 1px solid var(--border); overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03); animation: fadeUp 0.3s ease;
+  }
+  .driver-day { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .driver-day:last-of-type { border-bottom: none; }
+  .driver-day .day-label { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .driver-day .day-label .name { font-size: 13px; font-weight: 600; }
+  .driver-day .day-label .date { font-size: 12px; color: var(--text-secondary); }
+  .driver-pickup { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+  .driver-pickup .dot { width: 6px; height: 6px; border-radius: 3px; background: var(--blue); flex-shrink: 0; }
+  .driver-pickup .time { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .driver-pickup .dest { font-size: 12px; color: var(--text-secondary); margin-left: 8px; }
+
+  .copy-section { padding: 12px 18px 14px; border-top: 1px solid var(--border); }
+  .copy-btn {
+    width: 100%; padding: 10px 0; border-radius: 10px; border: none;
+    background: var(--blue); color: #fff; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.3s ease; letter-spacing: -0.01em; font-family: inherit;
+  }
+  .copy-btn.copied { background: var(--green); }
+
+  /* ── Stats ── */
+  .stats-section { padding: 8px 24px 16px; }
+  .stats-label {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-secondary); margin-bottom: 12px;
+  }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-card {
+    padding: 14px 16px; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .stat-card .row { display: flex; align-items: center; justify-content: space-between; }
+  .stat-card .icon { font-size: 18px; }
+  .stat-card .count { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat-card .label { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+
+  /* ── Setup / Shortcut guide ── */
+  .setup-section { padding: 8px 24px 48px; }
+  .setup-card {
+    padding: 20px; border-radius: 16px;
+    background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .setup-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .setup-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .setup-card .step {
+    display: flex; gap: 12px; padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setup-card .step:last-child { border-bottom: none; padding-bottom: 0; }
+  .setup-card .step-num {
+    width: 24px; height: 24px; border-radius: 12px;
+    background: var(--text); color: #fff;
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .setup-card .step-text { flex: 1; }
+  .setup-card .step-text .title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .setup-card .step-text .desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+  .refresh-btn {
+    margin-top: 12px; padding: 8px 16px; border-radius: 8px;
+    border: 1px solid var(--border-strong); background: transparent;
+    font-size: 13px; font-weight: 500; color: var(--blue);
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* ── Shortcut install banner ── */
+  .shortcut-banner {
+    margin: 0 24px 16px; padding: 16px 20px; border-radius: 16px;
+    background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+    color: #fff; cursor: pointer;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 4px 16px rgba(0,122,255,0.25);
+    transition: transform 0.2s ease;
+  }
+  .shortcut-banner:active { transform: scale(0.98); }
+  .shortcut-banner .sb-icon { font-size: 28px; flex-shrink: 0; }
+  .shortcut-banner .sb-text .sb-title { font-size: 15px; font-weight: 600; }
+  .shortcut-banner .sb-text .sb-sub { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+  .shortcut-banner .sb-arrow { font-size: 18px; opacity: 0.5; margin-left: auto; }
+
+  /* ── PWA install prompt ── */
+  .pwa-banner {
+    margin: 0 24px 16px; padding: 14px 18px; border-radius: 14px;
+    background: var(--card); border: 1px solid var(--border-strong);
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .pwa-banner .pwa-icon { font-size: 24px; }
+  .pwa-banner .pwa-text { flex: 1; }
+  .pwa-banner .pwa-text .pwa-title { font-size: 13px; font-weight: 600; }
+  .pwa-banner .pwa-text .pwa-sub { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+  .pwa-banner .pwa-dismiss {
+    background: none; border: none; font-size: 18px; color: var(--text-tertiary);
+    cursor: pointer; padding: 4px;
+  }
+
+  /* ── Tabs ── */
+  .tab-bar {
+    display: flex; gap: 0; margin: 0 24px; border-radius: 12px;
+    background: rgba(0,0,0,0.04); padding: 3px; margin-top: 20px;
+  }
+  .tab-btn {
+    flex: 1; padding: 8px 0; border: none; border-radius: 10px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    background: transparent; color: var(--text-secondary);
+    transition: all 0.3s ease; font-family: inherit;
+  }
+  .tab-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── Last synced ── */
+  .sync-info {
+    text-align: center; padding: 8px 24px 24px;
+    font-size: 11px; color: var(--text-tertiary);
+  }
+</style>
+
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div>
+      <div class="header-label">Week Ahead</div>
+      <h1 class="header-title" id="monthYear"></h1>
+    </div>
+    <div class="status-pill syncing" id="statusPill">
+      <div class="status-dot"></div>
+      <span id="statusText">Syncing</span>
+    </div>
+  </div>
+  <div class="header-sub" id="headerSub"></div>
+</div>
+
+<div class="day-selector" id="daySelector"></div>
+
+<!-- Tabs -->
+
+<div class="tab-bar" id="tabBar">
+  <button class="tab-btn active" onclick="switchTab('schedule')">Schedule</button>
+  <button class="tab-btn" onclick="switchTab('driver')">Driver</button>
+  <button class="tab-btn" onclick="switchTab('setup')">Setup</button>
+</div>
+
+<!-- Schedule Tab -->
+
+<div class="tab-content active" id="tab-schedule">
+  <div class="section-header">
+    <h2 id="dayName"></h2>
+    <p id="daySub"></p>
+  </div>
+  <div class="events-list" id="eventsList"></div>
+
+  <div class="stats-section" id="statsSection" style="display:none">
+    <div class="stats-label">Weekly Overview</div>
+    <div class="stats-grid" id="statsGrid"></div>
+  </div>
+</div>
+
+<!-- Driver Tab -->
+
+<div class="tab-content" id="tab-driver">
+  <div class="section-header">
+    <h2>Driver Schedule</h2>
+    <p id="driverTabSub"></p>
+  </div>
+  <div style="padding:16px 24px" id="driverFullDetail"></div>
+</div>
+
+<!-- Setup Tab -->
+
+<div class="tab-content" id="tab-setup">
+  <div class="section-header">
+    <h2>Setup</h2>
+    <p>Connect your calendar for live sync</p>
+  </div>
+
+  <div style="padding:16px 24px">
+    <!-- PWA install hint -->
+    <div class="pwa-banner" id="pwaBanner" style="display:none; margin:0 0 16px">
+      <div class="pwa-icon">📲</div>
+      <div class="pwa-text">
+        <div class="pwa-title">Add to Home Screen</div>
+        <div class="pwa-sub">Tap Share → Add to Home Screen for app-like access</div>
+      </div>
+      <button class="pwa-dismiss" onclick="dismissPWA()">✕</button>
+    </div>
+
+```
+<!-- Shortcut install -->
+<div class="shortcut-banner" onclick="installShortcut()">
+  <div class="sb-icon">⚡</div>
+  <div class="sb-text">
+    <div class="sb-title">Install Calendar Shortcut</div>
+    <div class="sb-sub">Auto-sync your Apple Calendar weekly</div>
+  </div>
+  <div class="sb-arrow">›</div>
+</div>
+
+<div class="setup-card" style="margin-top:16px">
+  <h3>How It Works</h3>
+  <p style="margin-bottom:12px">The Apple Shortcut reads your calendar events for the week, then opens this page with the data encoded in the URL. Claude categorises everything automatically.</p>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-text">
+      <div class="title">Install the Shortcut</div>
+      <div class="desc">Tap the blue banner above, or import the shortcut from the link below. It reads 7 days of calendar events.</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-text">
+      <div class="title">Add to Home Screen</div>
+      <div class="desc">Open this page in Safari → tap Share (↑) → "Add to Home Screen". It runs as a standalone app.</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-text">
+      <div class="title">Automate (Optional)</div>
+      <div class="desc">In Shortcuts → Automations → "Time of Day" → Sunday 8pm → Run "Week Ahead Sync". Events refresh automatically each week.</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border)">
+    <h3>Manual Refresh</h3>
+    <p style="margin-bottom:8px">Pull down or tap below to re-sync with cached data.</p>
+    <button class="refresh-btn" onclick="loadEvents()">↻ Refresh</button>
+  </div>
+
+  <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border)">
+    <h3>Shortcut Actions (Build Manually)</h3>
+    <p style="margin-bottom:8px; line-height:1.7">
+      If the install link doesn't work, build the shortcut yourself:<br><br>
+      <strong>1.</strong> Find Calendar Events Where → Start Date is between <em>Start of This Week</em> and <em>7 days after</em><br>
+      <strong>2.</strong> Repeat with Each → build a JSON array with <code>title</code>, <code>startDate</code>, <code>endDate</code>, <code>location</code>, <code>calendar</code><br>
+      <strong>3.</strong> URL Encode the JSON string<br>
+      <strong>4.</strong> Open URL: <code>YOUR_URL?events=[encoded]</code><br><br>
+      See the template below you can paste directly.
+    </p>
+    <button class="refresh-btn" onclick="copyShortcutTemplate()">📋 Copy Shortcut JSON Template</button>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="sync-info" id="syncInfo"></div>
+</div>
+
+<script>
+// ─── Constants ───
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const TYPE_MAP = {
+  fitness:  { color: "#34C759", bg: "var(--fitness-bg)",   border: "var(--fitness-border)" },
+  work:     { color: "#007AFF", bg: "var(--work-bg)",      border: "var(--work-border)" },
+  recovery: { color: "#AF52DE", bg: "var(--recovery-bg)",  border: "var(--recovery-border)" },
+  family:   { color: "#FF9500", bg: "var(--family-bg)",    border: "var(--family-border)" },
+  health:   { color: "#5AC8AA", bg: "var(--health-bg)",    border: "var(--health-border)" },
+  business: { color: "#FF453A", bg: "var(--business-bg)",  border: "var(--business-border)" },
+  personal: { color: "#8E8E93", bg: "var(--personal-bg)",  border: "var(--personal-border)" },
+};
+
+const CATEGORY_RULES = {
+  fitness:  /\b(swim|gym|padel|golf|workout|1rebel|exercise|run|yoga|pilates|hiit|cycling|tennis)\b/i,
+  work:     /\b(meeting|call|macro|tech|risk|GS|zoom|standup|sync|review|office|debrief)\b/i,
+  recovery: /\b(ucryo|sauna|cryo|massage|stretch|cryotherapy|recovery|ice\s?bath|infrared)\b/i,
+  family:   /\b(school|gymnastics|kids|drop.?off|spelling|play\s?date|ballet|swimming\s?lesson|park|daughter)\b/i,
+  health:   /\b(fast|fasting|supplement|blood\s?work|doctor|dentist|physio|checkup|optician)\b/i,
+  business: /\b(jeweltec|vsourz|seis|invest|board|advisory|startup)\b/i,
+};
+
+const ICON_MAP = {
+  fitness: { swim:"🏊", gym:"🏋️", padel:"🎾", golf:"⛳", workout:"💪", "1rebel":"💪", default:"💪" },
+  work: { default:"📊" },
+  recovery: { cryo:"❄️", sauna:"🧖", massage:"💆", default:"❄️" },
+  family: { school:"🎒", gymnastics:"🤸", default:"👨‍👩‍👧" },
+  health: { fast:"🍃", fasting:"🍃", default:"🍃" },
+  business: { jeweltec:"💎", default:"💼" },
+  personal: { default:"📌" },
+};
+
+const DRIVER_LOCATIONS = /\b(difc|gate\s?avenue|al\s?mustaqbal|1rebel\s?difc|ucryo)/i;
+
+let events = [];
+let selectedDay = new Date().getDay();
+let weekStart = getWeekStart();
+let dataSource = "loading";
+let lastSynced = null;
+
+// ─── Utilities ───
+function getWeekStart() {
+  const d = new Date();
+  d.setDate(d.getDate() - d.getDay());
+  d.setHours(0,0,0,0);
+  return d;
+}
+
+function formatTime(t) {
+  if (!t) return "";
+  const [h,m] = t.split(":");
+  const hr = parseInt(h);
+  const ampm = hr >= 12 ? "PM" : "AM";
+  const h12 = hr === 0 ? 12 : hr > 12 ? hr - 12 : hr;
+  return `${h12}:${m} ${ampm}`;
+}
+
+function dateOf(offset) {
+  const d = new Date(weekStart);
+  d.setDate(d.getDate() + offset);
+  return d.getDate();
+}
+
+function monthYear() {
+  return weekStart.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+
+// ─── Local categorization (no API needed for basic classification) ───
+function categorizeLocally(rawEvent) {
+  const title = rawEvent.title || rawEvent.summary || "";
+  const loc = rawEvent.location || "";
+  const combined = title + " " + loc;
+
+  let type = "personal";
+  for (const [cat, regex] of Object.entries(CATEGORY_RULES)) {
+    if (regex.test(combined)) { type = cat; break; }
+  }
+
+  // Icon
+  const iconGroup = ICON_MAP[type] || ICON_MAP.personal;
+  let icon = iconGroup.default;
+  for (const [keyword, emoji] of Object.entries(iconGroup)) {
+    if (keyword !== "default" && combined.toLowerCase().includes(keyword)) {
+      icon = emoji; break;
+    }
+  }
+
+  // Driver needed?
+  const needsDriver = DRIVER_LOCATIONS.test(loc) || DRIVER_LOCATIONS.test(title);
+
+  // Parse day and times
+  let day, startTime, endTime;
+  if (rawEvent.startDate) {
+    const sd = new Date(rawEvent.startDate);
+    day = sd.getDay();
+    startTime = `${String(sd.getHours()).padStart(2,"0")}:${String(sd.getMinutes()).padStart(2,"0")}`;
+    if (rawEvent.endDate) {
+      const ed = new Date(rawEvent.endDate);
+      endTime = `${String(ed.getHours()).padStart(2,"0")}:${String(ed.getMinutes()).padStart(2,"0")}`;
+    }
+  } else {
+    day = rawEvent.day ?? 0;
+    startTime = rawEvent.startTime || "09:00";
+    endTime = rawEvent.endTime || "10:00";
+  }
+
+  return {
+    title, day, startTime, endTime,
+    location: loc || null,
+    type, needsDriver, icon
+  };
+}
+
+// ─── Claude API categorization (enhanced, used when available) ───
+async function categorizeWithClaude(rawEvents) {
+  const prompt = `You are a calendar categorizer. Given these calendar events, return a JSON array.
+
+For each event return: title, day (0=Sun..6=Sat), startTime (HH:MM 24hr), endTime (HH:MM 24hr), location (or null), type (one of: fitness, work, recovery, family, health, business, personal), needsDriver (true if location contains DIFC/Gate Avenue/Al Mustaqbal/1Rebel DIFC), icon (one emoji).
+
+Categorization rules:
+- fitness: swim, gym, padel, golf, workout, 1rebel, exercise, run, yoga
+- work: meetings, calls, macro, tech, risk, GS, zoom, office
+- recovery: ucryo, sauna, cryo, massage, stretching, cryotherapy, ice bath
+- family: school, gymnastics, kids, drop-off, spelling, play date, ballet
+- health: fasting, fast, supplements, blood work, doctor
+- business: jeweltec, vsourz, seis, investments, board
+- personal: everything else
+
+Return ONLY valid JSON array, no markdown fences, no explanation.
+
+Events:
+${JSON.stringify(rawEvents)}`;
+
+  try {
+    const resp = await fetch("https://urldefense.com/v3/__https://api.anthropic.com/v1/messages__;!!K_TC0FI_KA!pTdxCjpU0NLUHAGPmY4VrD-almaqd1Nqc2qozlBPvNqj5yG_l789WCWxgnnC0BMqSH7PId8elK7m33S8s-tPRO1vniADPDQ$ ", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 2000,
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+    if (!resp.ok) throw new Error("API " + resp.status);
+    const data = await resp.json();
+    const text = data.content.map(c => c.type === "text" ? c.text : "").join("");
+    return JSON.parse(text.replace(/```json|```/g, "").trim());
+  } catch(e) {
+    console.warn("Claude API unavailable, using local categorization:", e.message);
+    return null;
+  }
+}
+
+// ─── Data ingestion from Apple Shortcut ───
+function parseShortcutData() {
+  // Check URL params
+  const params = new URLSearchParams(window.location.search);
+  let raw = params.get("events");
+
+  // Check hash (for longer payloads)
+  if (!raw && window.location.hash.length > 1) {
+    raw = decodeURIComponent(window.location.hash.slice(1));
+  }
+
+  // Check clipboard API data passed via Shortcut "Set Variable"
+  if (!raw) return null;
+
+  try {
+    const parsed = JSON.parse(typeof raw === "string" ? raw : decodeURIComponent(raw));
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+  } catch(e) {
+    console.error("Failed to parse shortcut data:", e);
+  }
+  return null;
+}
+
+// ─── Persistent cache using localStorage ───
+function cacheEvents(evts) {
+  try {
+    const payload = { events: evts, weekStart: weekStart.toISOString(), timestamp: Date.now() };
+    localStorage.setItem("weekAhead_cache", JSON.stringify(payload));
+  } catch(e) {}
+}
+
+function loadCachedEvents() {
+  try {
+    const raw = localStorage.getItem("weekAhead_cache");
+    if (!raw) return null;
+    const payload = JSON.parse(raw);
+    // Only use cache if it's for the current week
+    const cachedWeek = new Date(payload.weekStart);
+    if (cachedWeek.toDateString() === weekStart.toDateString()) {
+      lastSynced = new Date(payload.timestamp);
+      return payload.events;
+    }
+  } catch(e) {}
+  return null;
+}
+
+// ─── Fallback events ───
+function fallbackEvents() {
+  return [
+    { id:"f0", title:"Swim", day:0, startTime:"06:30", endTime:"07:00", location:"Home", type:"fitness", needsDriver:false, icon:"🏊" },
+    { id:"f1", title:"School drop-off", day:1, startTime:"07:00", endTime:"07:30", location:null, type:"family", needsDriver:false, icon:"🎒" },
+    { id:"f2", title:"Padel with Rupa", day:1, startTime:"09:00", endTime:"10:30", location:null, type:"fitness", needsDriver:false, icon:"🎾" },
+    { id:"f3", title:"UCRYO Sauna + Cryo", day:1, startTime:"11:00", endTime:"12:00", location:"UCRYO DIFC, Gate Avenue", type:"recovery", needsDriver:true, icon:"❄️" },
+    { id:"f4", title:"GS Macro Rates", day:1, startTime:"14:00", endTime:"14:30", location:"DIFC Office", type:"work", needsDriver:true, icon:"📊" },
+    { id:"f5", title:"Macro Call", day:1, startTime:"17:00", endTime:"18:00", location:"DIFC Office", type:"work", needsDriver:false, icon:"📞" },
+    { id:"f6", title:"School drop-off", day:2, startTime:"07:00", endTime:"07:30", location:null, type:"family", needsDriver:false, icon:"🎒" },
+    { id:"f7", title:"24hr Fast Day", day:2, startTime:"07:30", endTime:"19:00", location:null, type:"health", needsDriver:false, icon:"🍃" },
+    { id:"f8", title:"Mo - Macro Meeting", day:2, startTime:"16:00", endTime:"17:00", location:"DIFC Office", type:"work", needsDriver:true, icon:"📊" },
+    { id:"f9", title:"Break Fast", day:2, startTime:"19:00", endTime:"19:30", location:"Home", type:"health", needsDriver:false, icon:"🍽️" },
+    { id:"f10", title:"Swim", day:3, startTime:"06:30", endTime:"07:00", location:"Home", type:"fitness", needsDriver:false, icon:"🏊" },
+    { id:"f11", title:"UCRYO Sauna", day:3, startTime:"11:00", endTime:"11:30", location:"UCRYO DIFC, Gate Avenue", type:"recovery", needsDriver:true, icon:"🧖" },
+    { id:"f12", title:"Gymnastics", day:3, startTime:"16:00", endTime:"17:00", location:"Stamina11, Studio City", type:"family", needsDriver:false, icon:"🤸" },
+    { id:"f13", title:"Golf", day:4, startTime:"07:00", endTime:"11:00", location:"TBC", type:"fitness", needsDriver:false, icon:"⛳" },
+    { id:"f14", title:"1Rebel Workout", day:4, startTime:"12:20", endTime:"13:20", location:"1Rebel DIFC", type:"fitness", needsDriver:true, icon:"💪" },
+    { id:"f15", title:"Weekly Tech Meeting", day:4, startTime:"14:00", endTime:"15:00", location:"DIFC Office", type:"work", needsDriver:false, icon:"💻" },
+    { id:"f16", title:"Swim", day:5, startTime:"06:30", endTime:"07:00", location:"Home", type:"fitness", needsDriver:false, icon:"🏊" },
+    { id:"f17", title:"UCRYO Sauna", day:5, startTime:"11:00", endTime:"11:30", location:"UCRYO DIFC, Gate Avenue", type:"recovery", needsDriver:true, icon:"🧖" },
+    { id:"f18", title:"Weekly Risk Call", day:5, startTime:"13:30", endTime:"14:30", location:"DIFC Office", type:"work", needsDriver:true, icon:"⚖️" },
+    { id:"f19", title:"JewelTec Call", day:5, startTime:"17:00", endTime:"18:00", location:null, type:"business", needsDriver:false, icon:"💎" },
+    { id:"f20", title:"Gym", day:6, startTime:"09:00", endTime:"11:00", location:null, type:"fitness", needsDriver:false, icon:"🏋️" },
+  ];
+}
+
+// ─── Main load ───
+async function loadEvents() {
+  setStatus("syncing");
+
+  // 1. Check for live Apple Shortcut data in URL
+  const shortcutData = parseShortcutData();
+  if (shortcutData && shortcutData.length > 0) {
+    // Try Claude API first for smart categorization
+    const categorized = await categorizeWithClaude(shortcutData);
+    if (categorized) {
+      events = categorized.map((e,i) => ({ ...e, id: `live-${i}` }));
+    } else {
+      // Fall back to local regex categorization
+      events = shortcutData.map((e,i) => ({ ...categorizeLocally(e), id: `live-${i}` }));
+    }
+    dataSource = "live";
+    lastSynced = new Date();
+    cacheEvents(events);
+    setStatus("live");
+    render();
+    // Clean the URL so reloads don't re-process
+    if (window.history.replaceState) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+    return;
+  }
+
+  // 2. Check localStorage cache
+  const cached = loadCachedEvents();
+  if (cached) {
+    events = cached;
+    dataSource = "cached";
+    setStatus("cached");
+    render();
+    return;
+  }
+
+  // 3. Fallback to hardcoded schedule
+  events = fallbackEvents();
+  dataSource = "cached";
+  setStatus("cached");
+  render();
+}
+
+// ─── Status ───
+function setStatus(s) {
+  const pill = document.getElementById("statusPill");
+  const text = document.getElementById("statusText");
+  pill.className = "status-pill " + s;
+  text.textContent = s === "live" ? "Live" : s === "cached" ? "Cached" : "Syncing";
+}
+
+// ─── Tabs ───
+function switchTab(name) {
+  document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    if (b.textContent.toLowerCase().includes(name.substring(0,4))) b.classList.add("active");
+  });
+}
+
+// ─── Render ───
+function render() {
+  document.getElementById("monthYear").textContent = monthYear();
+
+  const totalFitness = events.filter(e => e.type === "fitness").length;
+  const totalRecovery = events.filter(e => e.type === "recovery").length;
+  const totalWork = events.filter(e => e.type === "work").length;
+  const driverEvts = events.filter(e => e.needsDriver);
+  const driverDays = [...new Set(driverEvts.map(e => e.day))].length;
+
+  document.getElementById("headerSub").textContent =
+    `${totalFitness} sessions · ${totalRecovery} recovery · ${driverDays} driver days`;
+
+  // Day selector
+  const sel = document.getElementById("daySelector");
+  sel.innerHTML = "";
+  SHORT.forEach((d, i) => {
+    const isToday = i === new Date().getDay();
+    const hasEvts = events.some(e => e.day === i);
+    const btn = document.createElement("button");
+    btn.className = `day-btn${selectedDay === i ? " selected" : ""}${isToday ? " today" : ""}`;
+    btn.onclick = () => { selectedDay = i; render(); };
+    btn.innerHTML = `
+      <span class="day-name">${d}</span>
+      <span class="day-num">${dateOf(i)}</span>
+      ${hasEvts ? '<div class="day-dot"></div>' : '<div style="width:4px;height:4px"></div>'}
+    `;
+    sel.appendChild(btn);
+  });
+
+  // Day events
+  const dayEvts = events.filter(e => e.day === selectedDay).sort((a,b) => (a.startTime||"").localeCompare(b.startTime||""));
+  document.getElementById("dayName").textContent = DAYS[selectedDay];
+  const hasDriver = dayEvts.some(e => e.needsDriver);
+  document.getElementById("daySub").textContent =
+    `${dayEvts.length} ${dayEvts.length === 1 ? "event" : "events"}${hasDriver ? " · driver needed" : ""}`;
+
+  const list = document.getElementById("eventsList");
+  list.innerHTML = "";
+  if (dayEvts.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">☀️</div><p>Nothing scheduled</p></div>';
+  } else {
+    dayEvts.forEach((evt, idx) => {
+      const t = TYPE_MAP[evt.type] || TYPE_MAP.personal;
+      const card = document.createElement("div");
+      card.className = "event-card animated";
+      card.style.animationDelay = `${idx * 60}ms`;
+      card.innerHTML = `
+        <div class="event-time">
+          <div class="start">${formatTime(evt.startTime)}</div>
+          <div class="end">${formatTime(evt.endTime)}</div>
+        </div>
+        <div class="event-bar" style="background:${t.color}"></div>
+        <div class="event-content">
+          <div class="title">${evt.icon || ""} ${evt.title}</div>
+          ${evt.location ? `<div class="location">${evt.needsDriver ? "🚗 " : ""}${evt.location}</div>` : ""}
+        </div>
+        <div class="event-badge" style="background:${t.bg};border:1px solid ${t.border};color:${t.color}">${evt.type}</div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  // Stats
+  const statsSection = document.getElementById("statsSection");
+  statsSection.style.display = "";
+  const grid = document.getElementById("statsGrid");
+  grid.innerHTML = "";
+  [
+    { label: "Fitness", count: totalFitness, icon: "💪", color: "#34C759" },
+    { label: "Recovery", count: totalRecovery, icon: "❄️", color: "#AF52DE" },
+    { label: "Work", count: totalWork, icon: "📊", color: "#007AFF" },
+    { label: "Driver", count: driverEvts.length, icon: "🚗", color: "#007AFF" },
+  ].forEach(s => {
+    const card = document.createElement("div");
+    card.className = "stat-card";
+    card.innerHTML = `
+      <div class="row"><span class="icon">${s.icon}</span><span class="count" style="color:${s.color}">${s.count}</span></div>
+      <div class="label">${s.label} sessions</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // Driver tab
+  renderDriverTab(driverEvts);
+
+  // Sync info
+  const syncInfo = document.getElementById("syncInfo");
+  if (lastSynced) {
+    syncInfo.textContent = `Last synced: ${lastSynced.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}`;
+  } else {
+    syncInfo.textContent = "Not yet synced with Apple Calendar";
+  }
+
+  // PWA banner
+  checkPWA();
+}
+
+// ─── Driver Tab ───
+function renderDriverTab(driverEvts) {
+  if (!driverEvts) driverEvts = events.filter(e => e.needsDriver);
+  const driverDays = [...new Set(driverEvts.map(e => e.day))].length;
+  document.getElementById("driverTabSub").textContent = `${driverDays} days · ${driverEvts.length} pickups this week`;
+
+  const grouped = {};
+  driverEvts.forEach(e => {
+    if (!grouped[e.day]) grouped[e.day] = [];
+    grouped[e.day].push(e);
+  });
+
+  const container = document.getElementById("driverFullDetail");
+  let html = '';
+
+  if (driverEvts.length === 0) {
+    html = '<div class="empty-state"><div class="icon">🚗</div><p>No driver pickups this week</p></div>';
+  } else {
+    html = '<div class="driver-detail" style="margin:0">';
+    Object.keys(grouped).sort((a,b) => a-b).forEach(dayIdx => {
+      const evts = grouped[dayIdx];
+      html += `<div class="driver-day">
+        <div class="day-label">
+          <span class="name">${DAYS[dayIdx]}</span>
+          <span class="date">${dateOf(parseInt(dayIdx))}</span>
+        </div>`;
+      evts.forEach(e => {
+        const [h,m] = e.startTime.split(":").map(Number);
+        const pH = m >= 30 ? h : h - 1;
+        const pM = m >= 30 ? m - 30 : m + 30;
+        const pt = `${String(pH).padStart(2,"0")}:${String(pM).padStart(2,"0")}`;
+        html += `<div class="driver-pickup">
+          <div class="dot"></div>
+          <span class="time">Pickup ${formatTime(pt)}</span>
+          <span class="dest">→ ${e.location}</span>
+        </div>`;
+      });
+      html += "</div>";
+    });
+    html += `<div class="copy-section">
+      <button class="copy-btn" id="copyBtn" onclick="copyDriverMsg()">Copy for WhatsApp</button>
+    </div></div>`;
+  }
+  container.innerHTML = html;
+}
+
+// ─── Copy driver message ───
+function copyDriverMsg() {
+  const driverEvts = events.filter(e => e.needsDriver);
+  const grouped = {};
+  driverEvts.forEach(e => {
+    if (!grouped[e.day]) grouped[e.day] = [];
+    grouped[e.day].push(e);
+  });
+
+  const dateStr = weekStart.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  let msg = `📋 Weekly Schedule — Driver Pickup Times\nWeek of ${dateStr}\n\n`;
+
+  Object.keys(grouped).sort((a,b) => a-b).forEach(dayIdx => {
+    msg += `${DAYS[dayIdx]} ${dateOf(parseInt(dayIdx))}:\n`;
+    grouped[dayIdx].forEach(e => {
+      const [h,m] = e.startTime.split(":").map(Number);
+      const pH = m >= 30 ? h : h - 1;
+      const pM = m >= 30 ? m - 30 : m + 30;
+      const pt = `${String(pH).padStart(2,"0")}:${String(pM).padStart(2,"0")}`;
+      msg += `  • Pickup ${formatTime(pt)} → ${e.location}\n`;
+      msg += `    (${e.title} at ${formatTime(e.startTime)})\n`;
+    });
+    msg += "\n";
+  });
+  msg += "Please confirm availability. Thank you 🙏";
+
+  if (navigator.clipboard) { navigator.clipboard.writeText(msg); }
+  const btn = document.getElementById("copyBtn");
+  btn.textContent = "Copied ✓";
+  btn.className = "copy-btn copied";
+  setTimeout(() => { btn.textContent = "Copy for WhatsApp"; btn.className = "copy-btn"; }, 2000);
+}
+
+// ─── PWA / Home Screen detection ───
+function checkPWA() {
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone === true;
+  const dismissed = localStorage.getItem("weekAhead_pwaDismissed");
+
+  if (!isStandalone && !dismissed) {
+    document.getElementById("pwaBanner").style.display = "flex";
+  }
+}
+
+function dismissPWA() {
+  document.getElementById("pwaBanner").style.display = "none";
+  localStorage.setItem("weekAhead_pwaDismissed", "1");
+}
+
+// ─── Install Shortcut ───
+function installShortcut() {
+  // This would link to your iCloud Shortcuts link
+  // For now, show the template instructions
+  const shortcutURL = "shortcuts://";
+  // Try to open Shortcuts app
+  window.location.href = shortcutURL;
+
+  // If it doesn't open after 1.5s, show alert
+  setTimeout(() => {
+    alert("To set up the shortcut:\n\n1. Open the Shortcuts app\n2. Create a new shortcut\n3. Copy the template from the Setup tab\n4. The shortcut should:\n   - Find Calendar Events (next 7 days)\n   - Build a JSON array\n   - Open this page URL with ?events= parameter");
+  }, 1500);
+}
+
+// ─── Copy shortcut template ───
+function copyShortcutTemplate() {
+  const pageURL = window.location.origin + window.location.pathname;
+  const template = `Apple Shortcuts — "Week Ahead Sync" Template
+================================================
+
+ACTIONS (in order):
+
+1. Find All Calendar Events where
+   Start Date is between
+     Start of This Week (Sun)
+     AND 7 days after Start of This Week
+
+2. Set variable "allEvents" to []
+
+3. Repeat with Each (Calendar Events)
+   ├─ Get Details of Calendar Event:
+   │   • Title → eventTitle
+   │   • Start Date → eventStart  
+   │   • End Date → eventEnd
+   │   • Location → eventLocation
+   │   • Calendar → eventCalendar
+   │
+   ├─ Dictionary:
+   │   {
+   │     "title": eventTitle,
+   │     "startDate": eventStart (ISO 8601),
+   │     "endDate": eventEnd (ISO 8601),
+   │     "location": eventLocation,
+   │     "calendar": eventCalendar
+   │   }
+   │
+   └─ Add Dictionary to allEvents
+
+4. Get text from allEvents (as JSON)
+
+5. URL Encode (text)
+
+6. Text: ${pageURL}?events=[URL Encoded Text]
+
+7. Open URL (from step 6)
+
+================================================
+
+AUTOMATION (Optional):
+- Shortcuts → Automations → Time of Day
+- Every Sunday at 8:00 PM
+- Run shortcut: "Week Ahead Sync"
+- Turn OFF "Ask Before Running"
+
+================================================
+
+ALTERNATIVE: x-callback-url method
+If the JSON is too long for URL params, use the hash:
+${pageURL}#[URL Encoded JSON]
+
+================================================
+
+QUICK TEST:
+Open this URL in Safari to test with sample data:
+${pageURL}?events=${encodeURIComponent(JSON.stringify([
+  {title:"Test Event",startDate:new Date().toISOString(),endDate:new Date(Date.now()+3600000).toISOString(),location:"DIFC Office",calendar:"Work"},
+  {title:"Swim",startDate:new Date(Date.now()+86400000).toISOString(),endDate:new Date(Date.now()+86400000+1800000).toISOString(),location:"Home",calendar:"Personal"}
+]))}`;
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(template);
+  }
+
+  // Visual feedback
+  const btns = document.querySelectorAll(".refresh-btn");
+  const btn = btns[btns.length - 1];
+  const orig = btn.textContent;
+  btn.textContent = "Copied ✓";
+  btn.style.color = "var(--green)";
+  setTimeout(() => { btn.textContent = orig; btn.style.color = "var(--blue)"; }, 2000);
+}
+
+// ─── Service Worker registration (for PWA caching) ───
+function registerSW() {
+  if ("serviceWorker" in navigator) {
+    // Inline service worker via blob URL for single-file deployment
+    const swCode = `
+      const CACHE = "week-ahead-v1";
+      const ASSETS = ["/"];
+      self.addEventListener("install", e => {
+        e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+        self.skipWaiting();
+      });
+      self.addEventListener("fetch", e => {
+        e.respondWith(
+          fetch(e.request).catch(() => caches.match(e.request))
+        );
+      });
+    `;
+    const blob = new Blob([swCode], { type: "application/javascript" });
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+  }
+}
+
+// ─── Init ───
+document.addEventListener("DOMContentLoaded", () => {
+  document.body.classList.add("loaded");
+  registerSW();
+  loadEvents();
+});
+</script>
+
+</body>
+</html>
